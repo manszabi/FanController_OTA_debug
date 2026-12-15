@@ -1,0 +1,12 @@
+ESP32
+
+A firmware kódja nem változott, mert itt nem tudom lefordítani és kipróbálni. A diag_client.py, a fan_stress.py, a serial_monitor.py és a TOOLS_README.md javítása mindkét repóban azonos. Az OTA repo kapott egy .gitattributes fájlt a sorvégek miatt.
+
+A firmware-ben ezeket találtam, de nem nyúltam hozzájuk:
+
+Frissítés PIN nélkül: a közelből bárki feltölthet új firmware-t. Ez a legfontosabb.
+Kijátszható zárolás: az 5 hibás PIN utáni 60 másodperces zárolás újracsatlakozással nullázódik.
+Elmaradó újraindulás: ha a kliens a sikeres frissítés utáni 5 másodpercben bontja a kapcsolatot, az eszköz nem indul újra.
+További javaslatok
+A Zwift-jelszó most titkosítatlanul van a settings.json-ban; a Windows Hitelesítőadat-kezelőjében jobb helyen lenne.
+Ha a főprogram összeomlik, a Zwift-lekérdező tovább fut; ezt egy Windows Job Object megoldaná.
