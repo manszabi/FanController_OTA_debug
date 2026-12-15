@@ -1,0 +1,7 @@
+* text=auto
+
+# Stored with CRLF already (cmd.exe needs it) - no conversion
+*.bat -text
+
+*.sh  text eol=lf
+*.py  text eol=lf
