@@ -1,9 +1,8 @@
 #!/bin/bash
 # ---------------------------------------------------------------------------
 # FanController_OTA_debug fordítása Seeed XIAO ESP32-C3 vagy ESP32-C6 boardra.
-# A toolchaint a .claude/hooks/session-start.sh telepíti (Claude Code on the web).
-# Helyi gépen futtatás előtt győződj meg róla, hogy az arduino-cli + esp32 core +
-# OneButton + a custom partíció elérhető (lásd a hookot).
+# Előfeltétel: arduino-cli + esp32 core 3.3.11 + OneButton 2.6.1, lásd a
+# README „Fordítás (build)" fejezetét.
 #
 # Cél kiválasztása a TARGET környezeti változóval (alapértelmezett: c3):
 #   TARGET=c3 ./build.sh        # XIAO ESP32-C3 (alapértelmezett)
@@ -21,7 +20,6 @@ set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH"
 
 SKETCH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CORE_VERSION="3.3.11"
 # app0 partíció mérete a partitions_custom.csv-ből (0x150000) → méretkorlát-ellenőrzés
 MAX_APP_SIZE="1376256"
 
@@ -33,15 +31,20 @@ case "$TARGET" in
 esac
 echo "Build target: $TARGET ($FQBN)"
 
-# A custom partíció elérhetővé tétele a core számára (idempotens).
-PART_DIR="$HOME/.arduino15/packages/esp32/hardware/esp32/${CORE_VERSION}/tools/partitions"
-if [ -d "$PART_DIR" ]; then
-  cp -f "$SKETCH_DIR/partitions_custom.csv" "$PART_DIR/partitions_custom.csv"
-fi
+# Arduino CLI requires the main file and sketch directory to share a name.
+# The core's prebuild hook loads partitions.csv directly from the sketch.
+BUILD="$SKETCH_DIR/build/$TARGET"
+SKETCH="$BUILD/FanController_OTA_debug"
+mkdir -p "$SKETCH"
+cp "$SKETCH_DIR/FanController_OTA_debug.ino" "$SKETCH_DIR/FanSafety.h" "$SKETCH/"
+cp "$SKETCH_DIR/partitions_custom.csv" "$SKETCH/partitions.csv"
 
-exec arduino-cli compile \
+arduino-cli compile \
   --fqbn "$FQBN" \
-  --build-property "build.partitions=partitions_custom" \
   --build-property "upload.maximum_size=${MAX_APP_SIZE}" \
-  "$@" \
-  "$SKETCH_DIR/FanController_OTA_debug.ino"
+  --build-path "$BUILD/obj" --output-dir "$BUILD/bin" \
+  "$@" "$SKETCH"
+
+cmp "$SKETCH_DIR/partitions_custom.csv" "$BUILD/obj/partitions.csv"
+size=$(wc -c < "$BUILD/bin/FanController_OTA_debug.ino.bin")
+(( size > 0 && size <= MAX_APP_SIZE )) || { echo "Invalid image size: $size" >&2; exit 1; }
