@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+/build/c3/
+/build/c6/
+.pytest_cache/
