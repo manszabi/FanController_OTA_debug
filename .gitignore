@@ -3,3 +3,4 @@ __pycache__/
 /build/c3/
 /build/c6/
 .pytest_cache/
+.venv/
