@@ -2,7 +2,7 @@
 # ===========================================================================
 # SessionStart hook — Claude Code on the web
 # Telepíti az ESP32 / Arduino toolchaint, hogy a FanController_OTA_debug vázlat
-# fordítható legyen (arduino-cli + esp32 core + OneButton + ctags + partíció).
+# fordítható legyen (arduino-cli + esp32 core + OneButton + ctags).
 #
 # A futtatókörnyezet hálózati szabálya csak bizonyos hosztokat enged:
 #   - github.com release-asset útvonalak  -> OK (ezeken jön minden bináris)
@@ -18,8 +18,8 @@ if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
   exit 0
 fi
 
-ARDUINO_CLI_VERSION="1.1.1"
-ESP32_CORE_VERSION="3.3.11"
+ARDUINO_CLI_VERSION="1.6.1"
+ESP32_CORE_VERSION="4.0.0"
 ONEBUTTON_VERSION="2.6.1"
 CTAGS_TAG="5.8-arduino11"
 DFU_VERSION="0.11.0-arduino5"
@@ -88,7 +88,7 @@ arduino-cli core update-index >/dev/null 2>&1 || true
 
 # --- 4) ESP32 core -------------------------------------------------------
 if ! arduino-cli core list 2>/dev/null | grep -q "esp32:esp32[[:space:]]*${ESP32_CORE_VERSION}"; then
-  echo "[hook]   esp32:esp32@${ESP32_CORE_VERSION} telepítése (nagy letöltés, ~300 MB)..."
+  echo "[hook]   esp32:esp32@${ESP32_CORE_VERSION} telepítése (nagy letöltés)..."
   arduino-cli core install "esp32:esp32@${ESP32_CORE_VERSION}" >/dev/null 2>&1
 fi
 
@@ -127,12 +127,6 @@ if [ ! -f "$LIBDIR/OneButton/src/OneButton.h" ]; then
   if [ ! -f "$LIBDIR/OneButton/src/OneButton.h" ]; then
     echo "[hook]   FIGYELEM: a OneButton telepítése NEM sikerült — a ./build.sh el fog bukni."
   fi
-fi
-
-# --- 7) custom partíció elérhetővé tétele a core számára -----------------
-PART_DIR="$A15/packages/esp32/hardware/esp32/${ESP32_CORE_VERSION}/tools/partitions"
-if [ -d "$PART_DIR" ] && [ -f "${CLAUDE_PROJECT_DIR:-.}/partitions_custom.csv" ]; then
-  cp -f "${CLAUDE_PROJECT_DIR}/partitions_custom.csv" "$PART_DIR/partitions_custom.csv"
 fi
 
 echo "[hook] kész — fordítás:  ./build.sh"
