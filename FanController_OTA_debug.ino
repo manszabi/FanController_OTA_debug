@@ -2516,10 +2516,7 @@ void relayBootTest() {
   if (totalSamples > 0 && acHits > totalSamples / 10) {  // [FIX-ESP-43] arányos küszöb: >10% hit → beragadt MAIN
     char e[64];
     snprintf(e, sizeof(e), "[relay] main stuck! hits=%d/%d", acHits, totalSamples);
-    DBG_VLN(e);
-    diagLog(e);
-    zeroStateForFailsafe();  // beragadt MAIN → failsafe (mint a relé-mismatchnél)
-    currentState = STATE_FAILSAFE;
+    enterFailsafe(e);  // beragadt MAIN → failsafe (mint a relé-mismatchnél)
   }
 #endif
   DBG("Relay boot-test: done");

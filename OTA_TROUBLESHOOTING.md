@@ -48,8 +48,8 @@ Az Arduino IDE / arduino-cli export ezeket állítja elő:
 python3 ota_diagnostic.py FanController_OTA_debug.ino.bin
 ```
 
-A 0xE9 kezdőbájt önmagában nem elég, a bootloader és a merged fájl is ezzel kezdődik. Az
-eszköz a fejlécet, a lap típusát, az ellenőrzőösszeget és a méretet is megnézi. A
+A 0xE9 kezdőbájt önmagában nem elég, a bootloader és a merged fájl is ezzel kezdődik. A
+szkript a fejlécet, a lap típusát, az ellenőrzőösszeget és a méretet is megnézi. A
 `sender/ota.py` ugyanezt feltöltés előtt magától is megteszi (v7.22.0).
 
 ## Firmware-oldali védelem (v7.6.4, FIX-ESP-16)
