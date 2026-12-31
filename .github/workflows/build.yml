@@ -1,12 +1,12 @@
 name: build
 
-# A firmware fordítása minden PR-nél és a main-re pushnál, hogy a CI elbukjon,
-# ha a sketch nem fordul. A fordítást a repó build.sh-ja végzi (egyetlen
+# A firmware fordítása minden PR-nél, valamint a main és a claude/ ágakra pushnál,
+# hogy a CI elbukjon, ha a sketch nem fordul. A fordítást a repó build.sh-ja végzi (egyetlen
 # igazságforrás a board/FQBN/partíció beállításokhoz).
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, "claude/**"]
   workflow_dispatch:
 
 permissions:
@@ -20,7 +20,7 @@ jobs:
       matrix:
         target: [c3, c6]   # XIAO ESP32-C3 / ESP32-C6
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: arduino-cli telepítése
         uses: arduino/setup-arduino-cli@v2
@@ -32,7 +32,7 @@ jobs:
             https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
           arduino-cli core update-index
           arduino-cli core install esp32:esp32@4.0.0
-          arduino-cli lib install OneButton@2.6.1
+          arduino-cli lib install OneButton@2.6.2
 
       - name: Fordítás (a sketch figyelmeztetései hibának számítanak)
         run: |
@@ -49,19 +49,22 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: python -m pip install "bleak>=3.1.0" pytest
+      - run: python -m pip install "bleak>=3.1.0" pyserial pytest
       - run: python -m pytest -q tests
 
   windows-sender:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: python -m pip install pytest
       - run: python -m pytest -q tests/test_windows_sender.py
+      # Csak az indítók tesztje után: az egyik esetük a hiányzó bleak.
+      - run: python -m pip install "bleak>=3.1.0"
+      - run: python -m pytest -q tests/test_tools.py

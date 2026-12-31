@@ -20,7 +20,7 @@ fi
 
 ARDUINO_CLI_VERSION="1.6.1"
 ESP32_CORE_VERSION="4.0.0"
-ONEBUTTON_VERSION="2.6.1"
+ONEBUTTON_VERSION="2.6.2"
 CTAGS_TAG="5.8-arduino11"
 DFU_VERSION="0.11.0-arduino5"
 
@@ -105,9 +105,9 @@ if [ ! -x "$CTAGS_DIR/ctags" ]; then
 fi
 
 # --- 6) OneButton könyvtár (a library registry blokkolt -> GitHub) -------
-LIBDIR="$(arduino-cli config get directories.user 2>/dev/null)/libraries"
-LIBDIR="${LIBDIR:-$HOME/Arduino/libraries}"
-if [ ! -f "$LIBDIR/OneButton/src/OneButton.h" ]; then
+USER_DIR="$(arduino-cli config get directories.user 2>/dev/null)"
+LIBDIR="${USER_DIR:-$HOME/Arduino}/libraries"
+if ! grep -qx "version=${ONEBUTTON_VERSION}" "$LIBDIR/OneButton/library.properties" 2>/dev/null; then
   echo "[hook]   OneButton ${ONEBUTTON_VERSION} telepítése..."
   mkdir -p "$LIBDIR"
   rm -rf "$LIBDIR/OneButton" /tmp/onebutton
