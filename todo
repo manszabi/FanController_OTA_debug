@@ -1,12 +1,11 @@
 ESP32
 
-A firmware kódja nem változott, mert itt nem tudom lefordítani és kipróbálni. A diag_client.py, a fan_stress.py, a serial_monitor.py és a TOOLS_README.md javítása mindkét repóban azonos. Az OTA repo kapott egy .gitattributes fájlt a sorvégek miatt.
+A korábban itt felsorolt pontok elkészültek:
 
-A firmware-ben ezeket találtam, de nem nyúltam hozzájuk:
+Frissítés PIN nélkül: a 7.19.0 óta az OTA is PIN-t kér (FIX-ESP-66).
+Kijátszható zárolás: a 7.19.0 óta újracsatlakozás után is megmarad (FIX-ESP-67).
+Elmaradó újraindulás a sikeres frissítés után: javítva a 7.19.0-ban (FIX-ESP-68).
+Zwift-jelszó titkosítatlanul a settings.json-ban: az app a Windows Hitelesítőadat-kezelőjét használja (credstore.py).
+Összeomlás után tovább futó Zwift-lekérdező: az app Windows Job Objectet használ (procjob.py).
 
-Frissítés PIN nélkül: a közelből bárki feltölthet új firmware-t. Ez a legfontosabb.
-Kijátszható zárolás: az 5 hibás PIN utáni 60 másodperces zárolás újracsatlakozással nullázódik.
-Elmaradó újraindulás: ha a kliens a sikeres frissítés utáni 5 másodpercben bontja a kapcsolatot, az eszköz nem indul újra.
-További javaslatok
-A Zwift-jelszó most titkosítatlanul van a settings.json-ban; a Windows Hitelesítőadat-kezelőjében jobb helyen lenne.
-Ha a főprogram összeomlik, a Zwift-lekérdező tovább fut; ezt egy Windows Job Object megoldaná.
+A nyitott kérdések az ATNEZES.md 4. pontjában vannak.
